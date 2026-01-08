@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gmail Clone</title>
+
+  <!-- React CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f3f4;
+    }
+
+    .card {
+      width: 420px;
+      margin: 80px auto;
+      background: #fff;
+      padding: 40px 30px;
+      border-radius: 12px;
+      border: 1px solid #dadce0;
+    }
+
+    .logo {
+      display: block;
+      margin: 0 auto 15px;
+      width: 90px;
+    }
+
+    h2 {
+      text-align: center;
+      font-weight: 400;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #5f6368;
+      font-size: 15px;
+      margin-bottom: 25px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      box-sizing: border-box;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 4px;
+      cursor: pointer;
+      float: right;
+      margin-top: 20px;
+    }
+
+    .link {
+      color: #1a73e8;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 30px;
+    }
+
+    .blank {
+      height: 100vh;
+      background: white;
+    }
+  </style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script>
+const e = React.createElement;
+
+function App() {
+  const [page, setPage] = React.useState("login");
+
+  if (page === "signup") return e(Signup, { setPage });
+  if (page === "home") return e(Blank);
+  return e(Login, { setPage });
+}
+
+function GoogleLogo() {
+  return e("img", {
+    src: "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png",
+    className: "logo",
+    alt: "Google"
+  });
+}
+
+function Login({ setPage }) {
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+
+  const login = () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user) return alert("No account found");
+    if (email === user.email && password === user.password)
+      setPage("home");
+    else alert("Invalid credentials");
+  };
+
+  return e("div", { className: "card" },
+    e(GoogleLogo),
+    e("h2", null, "Sign in"),
+    e("div", { className: "subtitle" }, "Use your Google Account"),
+
+    e("input", { placeholder: "Email or phone", onChange: ev => setEmail(ev.target.value) }),
+    e("input", { type: "password", placeholder: "Enter your password", onChange: ev => setPassword(ev.target.value) }),
+
+    e("div", { className: "link" }, "Forgot password?"),
+
+    e("div", { className: "bottom-row" },
+      e("span", { className: "link", onClick: () => setPage("signup") }, "Create account"),
+      e("button", { onClick: login }, "Login")
+    )
+  );
+}
+
+function Signup({ setPage }) {
+  const [data, setData] = React.useState({});
+
+  const update = (k, v) => setData({ ...data, [k]: v });
+
+  const submit = () => {
+    if (!data.email || !data.email.endsWith("@gmail.com"))
+      return alert("Email must end with @gmail.com");
+    if (data.password !== data.confirm)
+      return alert("Passwords do not match");
+
+    localStorage.setItem("user", JSON.stringify(data));
+    setPage("login");
+  };
+
+  return e("div", { className: "card" },
+    e(GoogleLogo),
+    e("h2", null, "Create Account"),
+    e("div", { className: "subtitle" }, "to continue to Gmail"),
+
+    e("div", { className: "row" },
+      e("input", { placeholder: "First name", onChange: ev => update("fname", ev.target.value) }),
+      e("input", { placeholder: "Last name", onChange: ev => update("lname", ev.target.value) })
+    ),
+
+    e("input", { placeholder: "username@gmail.com", onChange: ev => update("email", ev.target.value) }),
+
+    e("div", { className: "row" },
+      e("input", { type: "password", placeholder: "Password", onChange: ev => update("password", ev.target.value) }),
+      e("input", { type: "password", placeholder: "Confirm", onChange: ev => update("confirm", ev.target.value) })
+    ),
+
+    e("div", { className: "bottom-row" },
+      e("span", { className: "link", onClick: () => setPage("login") }, "Sign in instead"),
+      e("button", { onClick: submit }, "Next")
+    )
+  );
+}
+
+function Blank() {
+  return e("div", { className: "blank" });
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+</script>
+</body>
+</html>
